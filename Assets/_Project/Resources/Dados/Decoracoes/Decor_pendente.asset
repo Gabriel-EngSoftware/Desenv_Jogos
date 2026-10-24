@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fdf79d24c686d5c4ba87e070fde02b46, type: 3}
+  m_Name: Decor_pendente
+  m_EditorClassIdentifier: Assembly-CSharp::DecoracaoItem
+  id: pendente
+  nome: Planta Pendente
+  descricao: Puro glamour para a estufa
+  preco: 30
+  custoDesbloqueio: 50
+  icone: {fileID: 21300000, guid: d1af09175165046479c3f80836fbea68, type: 3}
+  cor: {r: 0.35, g: 0.75, b: 0.4, a: 1}
+  prefab: {fileID: 1733514851889840020, guid: 6180bc469ed6be8488c0cfddab21a93b, type: 3}
+  forma: 2
+  escala: {x: 0.7, y: 0.7, z: 0.7}

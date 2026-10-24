@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbcbefee979dd0f469832718fb0c435d, type: 3}
+  m_Name: Semente_orquidea
+  m_EditorClassIdentifier: Assembly-CSharp::SementeItem
+  id: orquidea
+  nome: Orquidea
+  descricao: Flor clasica da estufa
+  preco: 35
+  custoDesbloqueio: 300
+  icone: {fileID: 21300000, guid: 91da9395bf4fae143a0835bbd002165f, type: 3}
+  cor: {r: 0.75, g: 0.5, b: 1, a: 1}
+  prefab: {fileID: 2782097111523606203, guid: b241c489b8d78874eb3079ba38adaa6c, type: 3}
+  precoVendaFlor: 90
+  tempoCrescimento: 20
+  vasoRequerido: 3
+  corFlor: {r: 0.75, g: 0.5, b: 1, a: 1}
+  corBroto: {r: 0.4, g: 0.7, b: 0.55, a: 1}

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbcbefee979dd0f469832718fb0c435d, type: 3}
+  m_Name: Semente_rosa
+  m_EditorClassIdentifier: Assembly-CSharp::SementeItem
+  id: rosa
+  nome: Rosa
+  descricao: Flor clasica da estufa
+  preco: 22
+  custoDesbloqueio: 150
+  icone: {fileID: 21300000, guid: 41a4b0a5b4945894f8ed8a8f47bb0217, type: 3}
+  cor: {r: 0.9, g: 0.25, b: 0.45, a: 1}
+  prefab: {fileID: 7979609445634824663, guid: d0f3891c440d1094eb1751f336a48589, type: 3}
+  precoVendaFlor: 45
+  tempoCrescimento: 16
+  vasoRequerido: 2
+  corFlor: {r: 0.9, g: 0.25, b: 0.45, a: 1}
+  corBroto: {r: 0.3, g: 0.7, b: 0.4, a: 1}
