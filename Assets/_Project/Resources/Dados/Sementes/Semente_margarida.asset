@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbcbefee979dd0f469832718fb0c435d, type: 3}
+  m_Name: Semente_margarida
+  m_EditorClassIdentifier: Assembly-CSharp::SementeItem
+  id: margarida
+  nome: Margarida
+  descricao: Flor clasica da estufa
+  preco: 10
+  custoDesbloqueio: 0
+  icone: {fileID: 21300000, guid: 48eed2f7570dc6b48ad8238d746d77c5, type: 3}
+  cor: {r: 1, g: 0.6, b: 0.75, a: 1}
+  prefab: {fileID: 5651410128022652035, guid: a8b0fb3004299c147986e6fac0b57e88, type: 3}
+  precoVendaFlor: 15
+  tempoCrescimento: 10
+  vasoRequerido: 0
+  corFlor: {r: 1, g: 0.6, b: 0.75, a: 1}
+  corBroto: {r: 0.35, g: 0.8, b: 0.4, a: 1}
