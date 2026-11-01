@@ -96,7 +96,7 @@ public class PlayerController : MonoBehaviourPun
         float dt = Time.deltaTime;
         if (dt <= 0f) return;
 
-        bool bloqueado = EstaTravado;
+        bool bloqueado = EstadoUI.EmModal || EstaTravado;
         Vector2 rawInput = bloqueado ? Vector2.zero : LerInput();
         float inputMag = Mathf.Clamp01(rawInput.magnitude);
         bool querCorrer = ChecarCorrer();
