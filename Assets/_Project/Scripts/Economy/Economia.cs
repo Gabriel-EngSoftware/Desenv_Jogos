@@ -1,0 +1,223 @@
+using System;
+using Photon.Pun;
+using Photon.Realtime;
+using UnityEngine;
+using Hashtable = ExitGames.Client.Photon.Hashtable;
+
+public enum EconomiaOp { ComprarSemente, Desbloquear, ComprarPosicionavel }
+
+public class Economia : MonoBehaviourPunCallbacks
+{
+    public static Economia I { get; private set; }
+    public static event Action OnMudou;
+
+    public const int DinheiroInicial = 20;
+    const string KD = "Dinheiro";
+
+    readonly EstoqueEstufa estoque = new EstoqueEstufa();
+
+    bool espelhoPronto;
+    int dinheiroMaster;
+
+    public int VersaoMudanca { get; private set; }
+    bool UsarEspelho => PhotonNetwork.InRoom && PhotonNetwork.IsMasterClient && espelhoPronto;
+
+    public int Dinheiro => UsarEspelho ? dinheiroMaster : LerInt(KD);
+
+    void Awake() { I = this; }
+    void Start() { GarantirInicial(); }
+
+    public override void OnJoinedRoom()
+    {
+        espelhoPronto = false;
+        GarantirInicial();
+        Notificar();
+    }
+
+    public override void OnMasterClientSwitched(Player novoMaster)
+    {
+        espelhoPronto = false;
+        GarantirInicial();
+    }
+
+    int LerInt(string chave)
+    {
+        if (!PhotonNetwork.InRoom) return 0;
+        return PhotonNetwork.CurrentRoom.CustomProperties.ContainsKey(chave)
+            ? (int)PhotonNetwork.CurrentRoom.CustomProperties[chave] : 0;
+    }
+
+    public int QuantasSementes(string id) => estoque.QtdSemente(id, UsarEspelho);
+    public int QuantasFlores(string id)   => estoque.QtdFlor(id, UsarEspelho);
+    public int QuantasEstoque(string id)  => estoque.QtdEstoque(id, UsarEspelho);
+    public string[] Desbloqueados()       => estoque.ArrayDesbloqueados(UsarEspelho);
+    public bool EstaDesbloqueado(string id) => estoque.EstaDesbloqueado(id, UsarEspelho);
+    public string ResumoEstoque()         => estoque.Resumo(UsarEspelho);
+
+    public ItemLoja PrimeiroEstoque()
+    {
+        if (CatalogoLoja.I == null) return null;
+        if (CatalogoLoja.I.suportes != null)
+            foreach (var s in CatalogoLoja.I.suportes)
+                if (s != null && QuantasEstoque(s.id) > 0) return s;
+        if (CatalogoLoja.I.decoracoes != null)
+            foreach (var d in CatalogoLoja.I.decoracoes)
+                if (d != null && QuantasEstoque(d.id) > 0) return d;
+        return null;
+    }
+
+    public int TotalSementes()
+    {
+        int t = 0;
+        if (CatalogoLoja.I != null && CatalogoLoja.I.sementes != null)
+            foreach (var s in CatalogoLoja.I.sementes) if (s != null) t += QuantasSementes(s.id);
+        return t;
+    }
+
+    public int TotalFlores()
+    {
+        int t = 0;
+        if (CatalogoLoja.I != null && CatalogoLoja.I.sementes != null)
+            foreach (var s in CatalogoLoja.I.sementes) if (s != null) t += QuantasFlores(s.id);
+        return t;
+    }
+
+    void GarantirInicial()
+    {
+        if (!PhotonNetwork.InRoom || !PhotonNetwork.IsMasterClient || espelhoPronto) return;
+
+        if (!PhotonNetwork.CurrentRoom.CustomProperties.ContainsKey(KD))
+        {
+            dinheiroMaster = DinheiroInicial;
+            estoque.InicializarPadrao();
+            espelhoPronto = true;
+            PublicarTudo();
+            return;
+        }
+
+        dinheiroMaster = LerInt(KD);
+        estoque.CarregarDaSala();
+        espelhoPronto = true;
+    }
+
+    void PublicarTudo()
+    {
+        var props = new Hashtable
+        {
+            { KD, dinheiroMaster },
+            { EstoqueEstufa.KSem, EstoqueEstufa.DicParaHash(estoque.Sementes) },
+            { EstoqueEstufa.KFlor, EstoqueEstufa.DicParaHash(estoque.Flores) },
+            { EstoqueEstufa.KEstq, EstoqueEstufa.DicParaHash(estoque.Estoque) },
+            { EstoqueEstufa.KDesb, estoque.ArrayDesbloqueados(true) }
+        };
+        PhotonNetwork.CurrentRoom.SetCustomProperties(props);
+        Notificar();
+    }
+
+    void PublicarChave(string chave, object valor, int deltaDinheiro)
+    {
+        if (deltaDinheiro != 0) dinheiroMaster = Mathf.Max(0, dinheiroMaster + deltaDinheiro);
+        var props = new Hashtable { { chave, valor } };
+        if (deltaDinheiro != 0) props[KD] = dinheiroMaster;
+        PhotonNetwork.CurrentRoom.SetCustomProperties(props);
+        Notificar();
+    }
+
+    public void ComprarSemente(string id)       { photonView.RPC(nameof(RPC_Acao), RpcTarget.MasterClient, (int)EconomiaOp.ComprarSemente, id); }
+    public void Desbloquear(string id)          { photonView.RPC(nameof(RPC_Acao), RpcTarget.MasterClient, (int)EconomiaOp.Desbloquear, id); }
+    public void ComprarPosicionavel(string id)  { photonView.RPC(nameof(RPC_Acao), RpcTarget.MasterClient, (int)EconomiaOp.ComprarPosicionavel, id); }
+
+    [PunRPC]
+    void RPC_Acao(int opInt, string id, PhotonMessageInfo info)
+    {
+        if (!PhotonNetwork.IsMasterClient || CatalogoLoja.I == null) return;
+        GarantirInicial();
+
+        var op = (EconomiaOp)opInt;
+        if (!Roles.JogadorPode(info.Sender, AcaoTipo.Comprar)) return;
+
+        switch (op)
+        {
+            case EconomiaOp.ComprarSemente:
+                var s = CatalogoLoja.I.Semente(id);
+                if (s == null || !estoque.Desbloqueados.Contains(id) || dinheiroMaster < s.preco) return;
+                estoque.Sementes[id] = EstoqueEstufa.LerDic(estoque.Sementes, id) + 1;
+                PublicarChave(EstoqueEstufa.KSem, EstoqueEstufa.DicParaHash(estoque.Sementes), -s.preco);
+                break;
+
+            case EconomiaOp.Desbloquear:
+                if (estoque.Desbloqueados.Contains(id)) return;
+                int custo = CatalogoLoja.I.CustoDesbloqueio(id);
+                if (dinheiroMaster < custo) return;
+                estoque.Desbloqueados.Add(id);
+                PublicarChave(EstoqueEstufa.KDesb, estoque.ArrayDesbloqueados(true), -custo);
+                break;
+
+            case EconomiaOp.ComprarPosicionavel:
+                var p = CatalogoLoja.I.Posicionavel(id);
+                if (p == null || !estoque.Desbloqueados.Contains(id) || dinheiroMaster < p.preco) return;
+                estoque.Estoque[id] = EstoqueEstufa.LerDic(estoque.Estoque, id) + 1;
+                PublicarChave(EstoqueEstufa.KEstq, EstoqueEstufa.DicParaHash(estoque.Estoque), -p.preco);
+                break;
+        }
+    }
+
+    public bool GastarDinheiroMaster(int valor)
+    {
+        if (!PhotonNetwork.IsMasterClient) return false;
+        GarantirInicial();
+        if (dinheiroMaster < valor) return false;
+        dinheiroMaster -= valor;
+        PublicarChave(KD, dinheiroMaster, 0);
+        return true;
+    }
+
+    public bool GastarSementeMaster(string id)
+    {
+        if (!PhotonNetwork.IsMasterClient) return false;
+        GarantirInicial();
+        int qtd = EstoqueEstufa.LerDic(estoque.Sementes, id);
+        if (qtd <= 0) return false;
+        estoque.Sementes[id] = qtd - 1;
+        PublicarChave(EstoqueEstufa.KSem, EstoqueEstufa.DicParaHash(estoque.Sementes), 0);
+        return true;
+    }
+
+    public bool GanharFlorMaster(string id)
+    {
+        if (!PhotonNetwork.IsMasterClient || string.IsNullOrEmpty(id)) return false;
+        GarantirInicial();
+        estoque.Flores[id] = EstoqueEstufa.LerDic(estoque.Flores, id) + 1;
+        PublicarChave(EstoqueEstufa.KFlor, EstoqueEstufa.DicParaHash(estoque.Flores), 0);
+        return true;
+    }
+
+    public bool GastarEstoqueMaster(string id)
+    {
+        if (!PhotonNetwork.IsMasterClient) return false;
+        GarantirInicial();
+        int qtd = EstoqueEstufa.LerDic(estoque.Estoque, id);
+        if (qtd <= 0) return false;
+        estoque.Estoque[id] = qtd - 1;
+        PublicarChave(EstoqueEstufa.KEstq, EstoqueEstufa.DicParaHash(estoque.Estoque), 0);
+        return true;
+    }
+
+    public bool GanharEstoqueMaster(string id)
+    {
+        if (!PhotonNetwork.IsMasterClient || CatalogoLoja.I == null || CatalogoLoja.I.Posicionavel(id) == null) return false;
+        GarantirInicial();
+        estoque.Estoque[id] = EstoqueEstufa.LerDic(estoque.Estoque, id) + 1;
+        PublicarChave(EstoqueEstufa.KEstq, EstoqueEstufa.DicParaHash(estoque.Estoque), 0);
+        return true;
+    }
+
+    public override void OnRoomPropertiesUpdate(Hashtable alteradas) => Notificar();
+
+    void Notificar()
+    {
+        VersaoMudanca++;
+        try { OnMudou?.Invoke(); }
+        catch (Exception e) { Debug.LogWarning("[Economia] subscriber de OnMudou falhou: " + e.Message); }
+    }
+}
