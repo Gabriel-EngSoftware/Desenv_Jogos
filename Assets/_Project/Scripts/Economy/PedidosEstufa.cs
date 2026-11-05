@@ -3,6 +3,14 @@ using UnityEngine;
 
 public class PedidosEstufa
 {
+    static readonly (string flor, int meta)[] PedidosIniciais =
+    {
+        ("margarida", 2), ("margarida", 3), ("tulipa", 2), ("tulipa", 3), ("margarida", 4),
+        ("girassol", 2), ("girassol", 3), ("tulipa", 3), ("rosa", 2), ("rosa", 3),
+        ("girassol", 3), ("orquidea", 2), ("orquidea", 3), ("rosa", 4), ("orquidea", 3),
+        ("girassol", 4), ("rosa", 4), ("orquidea", 4)
+    };
+
     public string FlorId = "margarida";
     public int Meta = 2;
     public int Progresso;
@@ -12,22 +20,35 @@ public class PedidosEstufa
     public void GerarProximo(string evitarId)
     {
         SementeItem escolhida = null;
+        int meta = 3;
 
-        var candidatas = new List<SementeItem>();
-        if (CatalogoLoja.I != null && CatalogoLoja.I.sementes != null)
-            foreach (var s in CatalogoLoja.I.sementes)
-                if (s != null) candidatas.Add(s);
-
-        if (candidatas.Count > 1 && !string.IsNullOrEmpty(evitarId))
+        if (Numero <= PedidosIniciais.Length)
         {
-            var filtradas = candidatas.FindAll(s => s.id != evitarId);
-            if (filtradas.Count > 0) candidatas = filtradas;
+            var fixo = PedidosIniciais[Numero - 1];
+            escolhida = CatalogoLoja.I != null ? CatalogoLoja.I.Semente(fixo.flor) : null;
+            FlorId = escolhida != null ? escolhida.id : fixo.flor;
+            meta = fixo.meta;
         }
-        if (candidatas.Count > 0)
-            escolhida = candidatas[Random.Range(0, candidatas.Count)];
+        else
+        {
+            var candidatas = new List<SementeItem>();
+            if (CatalogoLoja.I != null && CatalogoLoja.I.sementes != null)
+                foreach (var s in CatalogoLoja.I.sementes)
+                    if (s != null) candidatas.Add(s);
 
-        FlorId = escolhida != null ? escolhida.id : "margarida";
-        Meta = Random.Range(3, 6);
+            if (candidatas.Count > 1 && !string.IsNullOrEmpty(evitarId))
+            {
+                var filtradas = candidatas.FindAll(s => s.id != evitarId);
+                if (filtradas.Count > 0) candidatas = filtradas;
+            }
+            if (candidatas.Count > 0)
+                escolhida = candidatas[Random.Range(0, candidatas.Count)];
+
+            FlorId = escolhida != null ? escolhida.id : "margarida";
+            meta = Random.Range(3, 6);
+        }
+
+        Meta = meta;
         Progresso = 0;
         int precoBase = escolhida != null ? escolhida.precoVendaFlor : 15;
         Bonus = Mathf.RoundToInt(precoBase * Meta * 0.65f) + 8;
