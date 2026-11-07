@@ -15,6 +15,7 @@ public class Economia : MonoBehaviourPunCallbacks
     const string KD = "Dinheiro";
 
     readonly EstoqueEstufa estoque = new EstoqueEstufa();
+    readonly PedidosEstufa pedidos = new PedidosEstufa();
 
     bool espelhoPronto;
     int dinheiroMaster;
@@ -23,6 +24,11 @@ public class Economia : MonoBehaviourPunCallbacks
     bool UsarEspelho => PhotonNetwork.InRoom && PhotonNetwork.IsMasterClient && espelhoPronto;
 
     public int Dinheiro => UsarEspelho ? dinheiroMaster : LerInt(KD);
+    public string PedidoFlorId => UsarEspelho ? pedidos.FlorId : LerStr(PedidosEstufa.KPedFlor);
+    public int PedidoMeta => UsarEspelho ? pedidos.Meta : LerInt(PedidosEstufa.KPedMeta);
+    public int PedidoProgresso => UsarEspelho ? pedidos.Progresso : LerInt(PedidosEstufa.KPedProg);
+    public int PedidoBonus => UsarEspelho ? pedidos.Bonus : LerInt(PedidosEstufa.KPedBonus);
+    public int PedidoNumero => UsarEspelho ? pedidos.Numero : LerInt(PedidosEstufa.KPedNum);
 
     void Awake() { I = this; }
     void Start() { GarantirInicial(); }
@@ -45,6 +51,12 @@ public class Economia : MonoBehaviourPunCallbacks
         if (!PhotonNetwork.InRoom) return 0;
         return PhotonNetwork.CurrentRoom.CustomProperties.ContainsKey(chave)
             ? (int)PhotonNetwork.CurrentRoom.CustomProperties[chave] : 0;
+    }
+
+    string LerStr(string chave)
+    {
+        if (!PhotonNetwork.InRoom) return "";
+        return PhotonNetwork.CurrentRoom.CustomProperties.TryGetValue(chave, out var v) && v is string s ? s : "";
     }
 
     public int QuantasSementes(string id) => estoque.QtdSemente(id, UsarEspelho);
@@ -90,6 +102,8 @@ public class Economia : MonoBehaviourPunCallbacks
         {
             dinheiroMaster = DinheiroInicial;
             estoque.InicializarPadrao();
+            pedidos.Numero = 1;
+            pedidos.GerarProximo("");
             espelhoPronto = true;
             PublicarTudo();
             return;
@@ -97,7 +111,18 @@ public class Economia : MonoBehaviourPunCallbacks
 
         dinheiroMaster = LerInt(KD);
         estoque.CarregarDaSala();
+        pedidos.FlorId = LerStr(PedidosEstufa.KPedFlor);
+        pedidos.Meta = LerInt(PedidosEstufa.KPedMeta);
+        pedidos.Progresso = LerInt(PedidosEstufa.KPedProg);
+        pedidos.Bonus = LerInt(PedidosEstufa.KPedBonus);
+        pedidos.Numero = Mathf.Max(1, LerInt(PedidosEstufa.KPedNum));
         espelhoPronto = true;
+
+        if (string.IsNullOrEmpty(pedidos.FlorId) || pedidos.Meta <= 0)
+        {
+            pedidos.GerarProximo("");
+            PublicarTudo();
+        }
     }
 
     void PublicarTudo()
@@ -110,6 +135,7 @@ public class Economia : MonoBehaviourPunCallbacks
             { EstoqueEstufa.KEstq, EstoqueEstufa.DicParaHash(estoque.Estoque) },
             { EstoqueEstufa.KDesb, estoque.ArrayDesbloqueados(true) }
         };
+        pedidos.EscreverEm(props);
         PhotonNetwork.CurrentRoom.SetCustomProperties(props);
         Notificar();
     }
