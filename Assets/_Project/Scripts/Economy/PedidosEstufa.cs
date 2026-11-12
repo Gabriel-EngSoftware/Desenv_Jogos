@@ -1,8 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Hashtable = ExitGames.Client.Photon.Hashtable;
 
 public class PedidosEstufa
 {
+    public const string KPedFlor = "PedFlor", KPedMeta = "PedMeta", KPedProg = "PedProg", KPedBonus = "PedBonus", KPedNum = "PedNum";
+
     static readonly (string flor, int meta)[] PedidosIniciais =
     {
         ("margarida", 2), ("margarida", 3), ("tulipa", 2), ("tulipa", 3), ("margarida", 4),
@@ -67,5 +70,14 @@ public class PedidosEstufa
             return true;
         }
         return false;
+    }
+
+    public void EscreverEm(Hashtable props)
+    {
+        props[KPedFlor] = FlorId;
+        props[KPedMeta] = Meta;
+        props[KPedProg] = Progresso;
+        props[KPedBonus] = Bonus;
+        props[KPedNum] = Numero;
     }
 }
