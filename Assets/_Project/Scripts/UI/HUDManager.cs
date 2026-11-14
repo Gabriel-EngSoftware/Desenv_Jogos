@@ -29,6 +29,7 @@ public class HUDManager : MonoBehaviourPunCallbacks
     [SerializeField] GameObject painelPrompt;
     [SerializeField] TMP_Text toastTxt;
     [SerializeField] TMP_Text jogadoresTxt;
+    [SerializeField] TMP_Text pedidoTxt;
 
     int ultimoDinheiro = int.MinValue;
     int ultimasSementes = int.MinValue;
@@ -127,6 +128,22 @@ public class HUDManager : MonoBehaviourPunCallbacks
         ultimoDinheiro = dinheiro;
         ultimasSementes = sementes;
         ultimasFlores = flores;
+        AtualizarPedido();
+    }
+
+    void AtualizarPedido()
+    {
+        if (pedidoTxt == null || Economia.I == null) return;
+        string florId = Economia.I.PedidoFlorId;
+        var sem = CatalogoLoja.I != null ? CatalogoLoja.I.Semente(florId) : null;
+        string nomeFlor = sem != null ? sem.nome : florId;
+        int prog = Economia.I.PedidoProgresso;
+        int meta = Mathf.Max(1, Economia.I.PedidoMeta);
+        int bonus = Economia.I.PedidoBonus;
+        int num = Mathf.Max(1, Economia.I.PedidoNumero);
+        string trava = (!string.IsNullOrEmpty(florId) && !Economia.I.EstaDesbloqueado(florId))
+            ? " <color=#B85C1C>(Desbloquear)</color>" : "";
+        pedidoTxt.text = $"<b>PEDIDO #{num}</b>{trava}\n{nomeFlor}: {prog}/{meta}  <color=#388A30>(+${bonus})</color>";
     }
 
     static readonly string[] CoresJogadores = { "#F08C3A", "#3B9AE8", "#3BB268", "#E65C92" };
