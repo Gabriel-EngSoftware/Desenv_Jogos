@@ -35,6 +35,7 @@ public class Canteiro : MonoBehaviourPun, IInteragivel
     float tempoTotal = 10f;
     bool avisouPronto;
     bool removido;
+    bool temObjetoColocado;
     Vector3 escalaBroto = Vector3.one, escalaFlor = Vector3.one;
     Coroutine pop;
     Camera cam;
@@ -220,7 +221,7 @@ public class Canteiro : MonoBehaviourPun, IInteragivel
 
     public bool PodeRemover()
     {
-        return !removido && !bloqueado && Estado == EstadoCanteiro.Vazio;
+        return !temObjetoColocado && !removido && !bloqueado && Estado == EstadoCanteiro.Vazio;
     }
 
     public void PedirRemover()
@@ -249,6 +250,7 @@ public class Canteiro : MonoBehaviourPun, IInteragivel
 
     void Awake()
     {
+        temObjetoColocado = GetComponent<ObjetoColocado>() != null;
         if (broto != null) escalaBroto = broto.localScale;
         if (flor != null) escalaFlor = flor.localScale;
         if (lacre != null) lacre.gameObject.SetActive(bloqueado);

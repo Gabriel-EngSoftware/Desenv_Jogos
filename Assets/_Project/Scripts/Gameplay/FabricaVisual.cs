@@ -69,6 +69,7 @@ public static class FabricaVisual
             float achada = 0f;
             foreach (var c in Object.FindObjectsByType<Canteiro>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
+                if (c.GetComponent<ObjetoColocado>() != null) continue;
                 var vaso = c.transform.Find("Vaso");
                 if (vaso == null) continue;
 
