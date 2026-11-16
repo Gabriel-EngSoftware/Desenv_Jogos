@@ -59,7 +59,7 @@ public class ModoConstrucao : MonoBehaviourPun
             SomManager.Tocar(SomTipo.Girar, 0.45f, 0.08f);
         }
 
-        item = Economia.I != null ? Economia.I.PrimeiroEstoque() : null;
+        item = HotbarColocar.ItemSelecionado;
 
         bool lugarOk = false;
         if (item != null)
@@ -111,7 +111,7 @@ public class ModoConstrucao : MonoBehaviourPun
         item = null;
         if (HUDManager.I != null)
         {
-            string msg = "Modo construir: clique coloca, R gira, ESC sai";
+            string msg = "Modo construir: selecione o item, clique coloca, R gira, ESC sai";
             HUDManager.I.Toast(msg);
         }
     }

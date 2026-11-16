@@ -26,6 +26,8 @@ public static class EstadoUI
         if (HotbarSementes.I != null)
             HotbarSementes.I.gameObject.SetActive(nova == TelaUI.Jogando);
 
+        HotbarColocar.Mostrar(nova == TelaUI.Construindo);
+
         if (HUDManager.I != null)
         {
             HUDManager.I.DefinirPapelVisivel(!EmModal);
