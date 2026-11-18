@@ -188,6 +188,24 @@ public class Economia : MonoBehaviourPunCallbacks
         }
     }
 
+    public void PedirColocar(string id, Vector3 pos, float rotY)
+    {
+        photonView.RPC(nameof(RPC_PedidoColocar), RpcTarget.MasterClient, id, pos, rotY);
+    }
+
+    [PunRPC]
+    void RPC_PedidoColocar(string id, Vector3 pos, float rotY, PhotonMessageInfo info)
+    {
+        if (!PhotonNetwork.IsMasterClient || CatalogoLoja.I == null) return;
+        if (!Roles.JogadorPode(info.Sender, AcaoTipo.Colocar)) return;
+        GarantirInicial();
+        var item = CatalogoLoja.I.Posicionavel(id);
+        if (item == null || EstoqueEstufa.LerDic(estoque.Estoque, id) <= 0) return;
+        if (!ModoConstrucao.PosicaoLivre(pos, ModoConstrucao.MetadeComRotacao(item, rotY))) return;
+        if (!GastarEstoqueMaster(id)) return;
+        PhotonNetwork.InstantiateRoomObject("Colocavel", pos, Quaternion.Euler(0f, rotY, 0f), 0, new object[] { id });
+    }
+
     public bool GastarDinheiroMaster(int valor)
     {
         if (!PhotonNetwork.IsMasterClient) return false;
