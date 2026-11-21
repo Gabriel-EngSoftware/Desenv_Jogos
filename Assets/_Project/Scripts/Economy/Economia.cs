@@ -4,12 +4,13 @@ using Photon.Realtime;
 using UnityEngine;
 using Hashtable = ExitGames.Client.Photon.Hashtable;
 
-public enum EconomiaOp { ComprarSemente, Desbloquear, ComprarPosicionavel }
+public enum EconomiaOp { ComprarSemente, Desbloquear, ComprarPosicionavel, Vender }
 
 public class Economia : MonoBehaviourPunCallbacks
 {
     public static Economia I { get; private set; }
     public static event Action OnMudou;
+    public static event Action<int> OnVendaConfirmada;
 
     public const int DinheiroInicial = 20;
     const string KD = "Dinheiro";
@@ -75,6 +76,14 @@ public class Economia : MonoBehaviourPunCallbacks
         if (CatalogoLoja.I.decoracoes != null)
             foreach (var d in CatalogoLoja.I.decoracoes)
                 if (d != null && QuantasEstoque(d.id) > 0) return d;
+        return null;
+    }
+
+    public SementeItem PrimeiraFlor()
+    {
+        if (CatalogoLoja.I == null || CatalogoLoja.I.sementes == null) return null;
+        foreach (var s in CatalogoLoja.I.sementes)
+            if (s != null && QuantasFlores(s.id) > 0) return s;
         return null;
     }
 
@@ -152,6 +161,7 @@ public class Economia : MonoBehaviourPunCallbacks
     public void ComprarSemente(string id)       { photonView.RPC(nameof(RPC_Acao), RpcTarget.MasterClient, (int)EconomiaOp.ComprarSemente, id); }
     public void Desbloquear(string id)          { photonView.RPC(nameof(RPC_Acao), RpcTarget.MasterClient, (int)EconomiaOp.Desbloquear, id); }
     public void ComprarPosicionavel(string id)  { photonView.RPC(nameof(RPC_Acao), RpcTarget.MasterClient, (int)EconomiaOp.ComprarPosicionavel, id); }
+    public void Vender(string idFlor)           { photonView.RPC(nameof(RPC_Acao), RpcTarget.MasterClient, (int)EconomiaOp.Vender, idFlor); }
 
     [PunRPC]
     void RPC_Acao(int opInt, string id, PhotonMessageInfo info)
@@ -160,7 +170,8 @@ public class Economia : MonoBehaviourPunCallbacks
         GarantirInicial();
 
         var op = (EconomiaOp)opInt;
-        if (!Roles.JogadorPode(info.Sender, AcaoTipo.Comprar)) return;
+        AcaoTipo acaoReq = op == EconomiaOp.Vender ? AcaoTipo.Vender : AcaoTipo.Comprar;
+        if (!Roles.JogadorPode(info.Sender, acaoReq)) return;
 
         switch (op)
         {
@@ -185,8 +196,30 @@ public class Economia : MonoBehaviourPunCallbacks
                 estoque.Estoque[id] = EstoqueEstufa.LerDic(estoque.Estoque, id) + 1;
                 PublicarChave(EstoqueEstufa.KEstq, EstoqueEstufa.DicParaHash(estoque.Estoque), -p.preco);
                 break;
+
+            case EconomiaOp.Vender:
+                var fl = CatalogoLoja.I.Semente(id);
+                int qtd = EstoqueEstufa.LerDic(estoque.Flores, id);
+                if (fl == null || qtd <= 0) return;
+
+                estoque.Flores[id] = qtd - 1;
+                dinheiroMaster += fl.precoVendaFlor;
+
+                var props = new Hashtable
+                {
+                    { EstoqueEstufa.KFlor, EstoqueEstufa.DicParaHash(estoque.Flores) },
+                    { KD, dinheiroMaster }
+                };
+
+                PhotonNetwork.CurrentRoom.SetCustomProperties(props);
+                Notificar();
+                photonView.RPC(nameof(RPC_VendaConfirmada), info.Sender, fl.precoVendaFlor);
+                break;
         }
     }
+
+    [PunRPC]
+    void RPC_VendaConfirmada(int valor) => OnVendaConfirmada?.Invoke(valor);
 
     public void PedirColocar(string id, Vector3 pos, float rotY)
     {
