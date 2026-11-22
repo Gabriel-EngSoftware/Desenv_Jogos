@@ -5,6 +5,7 @@ using UnityEngine;
 using Hashtable = ExitGames.Client.Photon.Hashtable;
 
 public enum EconomiaOp { ComprarSemente, Desbloquear, ComprarPosicionavel, Vender }
+public enum TrapacaOp { Dinheiro100 = 90, Dinheiro1000 = 91, DesbloquearTudo = 92, Sementes5 = 93, Flores3 = 94, ForcarPronto = 95 }
 
 public class Economia : MonoBehaviourPunCallbacks
 {
@@ -302,6 +303,54 @@ public class Economia : MonoBehaviourPunCallbacks
         estoque.Estoque[id] = EstoqueEstufa.LerDic(estoque.Estoque, id) + 1;
         PublicarChave(EstoqueEstufa.KEstq, EstoqueEstufa.DicParaHash(estoque.Estoque), 0);
         return true;
+    }
+
+    public void Trapacar(int op)
+    {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        photonView.RPC(nameof(RPC_Trapaca), RpcTarget.MasterClient, op);
+#endif
+    }
+
+    [PunRPC]
+    void RPC_Trapaca(int op)
+    {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (!PhotonNetwork.IsMasterClient || !TracasDev.Permitidas || CatalogoLoja.I == null) return;
+        GarantirInicial();
+
+        switch ((TrapacaOp)op)
+        {
+            case TrapacaOp.Dinheiro100:
+                dinheiroMaster += 100;
+                PublicarChave(KD, dinheiroMaster, 0);
+                break;
+            case TrapacaOp.Dinheiro1000:
+                dinheiroMaster += 1000;
+                PublicarChave(KD, dinheiroMaster, 0);
+                break;
+            case TrapacaOp.DesbloquearTudo:
+                foreach (var s in CatalogoLoja.I.sementes) if (s != null) estoque.Desbloqueados.Add(s.id);
+                foreach (var p in CatalogoLoja.I.suportes) if (p != null) estoque.Desbloqueados.Add(p.id);
+                foreach (var d in CatalogoLoja.I.decoracoes) if (d != null) estoque.Desbloqueados.Add(d.id);
+                PublicarChave(EstoqueEstufa.KDesb, estoque.ArrayDesbloqueados(true), 0);
+                break;
+            case TrapacaOp.Sementes5:
+                foreach (var s in CatalogoLoja.I.sementes)
+                    if (s != null) estoque.Sementes[s.id] = EstoqueEstufa.LerDic(estoque.Sementes, s.id) + 5;
+                PublicarChave(EstoqueEstufa.KSem, EstoqueEstufa.DicParaHash(estoque.Sementes), 0);
+                break;
+            case TrapacaOp.Flores3:
+                foreach (var s in CatalogoLoja.I.sementes)
+                    if (s != null) estoque.Flores[s.id] = EstoqueEstufa.LerDic(estoque.Flores, s.id) + 3;
+                PublicarChave(EstoqueEstufa.KFlor, EstoqueEstufa.DicParaHash(estoque.Flores), 0);
+                break;
+            case TrapacaOp.ForcarPronto:
+                foreach (var c in UnityEngine.Object.FindObjectsByType<Canteiro>(FindObjectsSortMode.None))
+                    c.ForcarProntoMaster();
+                break;
+        }
+#endif
     }
 
     public override void OnRoomPropertiesUpdate(Hashtable alteradas) => Notificar();
