@@ -12,6 +12,7 @@ public class Economia : MonoBehaviourPunCallbacks
     public static Economia I { get; private set; }
     public static event Action OnMudou;
     public static event Action<int> OnVendaConfirmada;
+    public static event Action<string, int> OnPedidoConcluido;
 
     public const int DinheiroInicial = 20;
     const string KD = "Dinheiro";
@@ -83,6 +84,12 @@ public class Economia : MonoBehaviourPunCallbacks
     public SementeItem PrimeiraFlor()
     {
         if (CatalogoLoja.I == null || CatalogoLoja.I.sementes == null) return null;
+        string ped = PedidoFlorId;
+        if (!string.IsNullOrEmpty(ped))
+        {
+            var sPed = CatalogoLoja.I.Semente(ped);
+            if (sPed != null && QuantasFlores(sPed.id) > 0) return sPed;
+        }
         foreach (var s in CatalogoLoja.I.sementes)
             if (s != null && QuantasFlores(s.id) > 0) return s;
         return null;
@@ -212,6 +219,17 @@ public class Economia : MonoBehaviourPunCallbacks
                     { KD, dinheiroMaster }
                 };
 
+                if (fl.id == pedidos.FlorId)
+                {
+                    if (pedidos.RegistrarVenda(fl.id, out int bonus))
+                    {
+                        dinheiroMaster += bonus;
+                        props[KD] = dinheiroMaster;
+                        photonView.RPC(nameof(RPC_PedidoConcluido), RpcTarget.All, fl.nome, bonus);
+                    }
+                    pedidos.EscreverEm(props);
+                }
+
                 PhotonNetwork.CurrentRoom.SetCustomProperties(props);
                 Notificar();
                 photonView.RPC(nameof(RPC_VendaConfirmada), info.Sender, fl.precoVendaFlor);
@@ -221,6 +239,9 @@ public class Economia : MonoBehaviourPunCallbacks
 
     [PunRPC]
     void RPC_VendaConfirmada(int valor) => OnVendaConfirmada?.Invoke(valor);
+
+    [PunRPC]
+    void RPC_PedidoConcluido(string nomeFlor, int bonus) => OnPedidoConcluido?.Invoke(nomeFlor, bonus);
 
     public void PedirColocar(string id, Vector3 pos, float rotY)
     {
