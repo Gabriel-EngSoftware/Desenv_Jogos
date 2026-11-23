@@ -18,6 +18,8 @@ public class ModoConstrucao : MonoBehaviourPun
     ItemLoja itemGhost;
     ItemLoja item;
     Vector3 posGhost;
+    Vector3 posAlvoTouch;
+    bool temAlvoTouch;
     float rotY;
 
     void Awake()
@@ -46,9 +48,9 @@ public class ModoConstrucao : MonoBehaviourPun
 
         if (teclado != null && teclado.escapeKey.wasPressedThisFrame) { Desligar(); return; }
         var mouse = Mouse.current;
-        if (mouse != null && mouse.rightButton.wasPressedThisFrame) { Desligar(); return; }
+        if (!ControlesTouch.Ativos && mouse != null && mouse.rightButton.wasPressedThisFrame) { Desligar(); return; }
 
-        bool girar = teclado != null && teclado.rKey.wasPressedThisFrame;
+        bool girar = (teclado != null && teclado.rKey.wasPressedThisFrame) || ControlesTouch.GirarPressionado();
         var controle = Gamepad.current;
         if (controle != null && (controle.rightShoulder.wasPressedThisFrame || controle.leftShoulder.wasPressedThisFrame))
             girar = true;
@@ -75,7 +77,15 @@ public class ModoConstrucao : MonoBehaviourPun
             lugarOk = PosicaoLivre(posGhost, metade);
             FabricaVisual.TinturarGhost(ghost, lugarOk ? CorOk : CorErro);
 
-            if (mouse != null && mouse.leftButton.wasPressedThisFrame && !SobreUI())
+            if (ControlesTouch.Ativos)
+            {
+                if (ControlesTouch.ColocarPressionado())
+                {
+                    if (lugarOk) TentarColocar(item.id, posGhost, rotY);
+                    else SomManager.Tocar(SomTipo.ConstrucaoErro, 0.55f);
+                }
+            }
+            else if (mouse != null && mouse.leftButton.wasPressedThisFrame && !SobreUI())
             {
                 if (lugarOk) TentarColocar(item.id, posGhost, rotY);
                 else SomManager.Tocar(SomTipo.ConstrucaoErro, 0.55f);
@@ -87,11 +97,16 @@ public class ModoConstrucao : MonoBehaviourPun
             ghost = null; itemGhost = null;
         }
 
+        if (ControlesTouch.I != null)
+            ControlesTouch.I.AtualizarConstrucao(item != null, lugarOk);
+
         if (HUDManager.I != null)
         {
             if (item != null)
             {
-                string infoRot = " | [R] Girar (" + Mathf.RoundToInt(rotY) + "°)";
+                string infoRot = ControlesTouch.Ativos
+                    ? " | Girar (" + Mathf.RoundToInt(rotY) + "°)"
+                    : " | [R] Girar (" + Mathf.RoundToInt(rotY) + "°)";
                 HUDManager.I.MostrarPrompt("COLOCAR " + item.nome + " x" + Economia.I.QuantasEstoque(item.id) + infoRot,
                                            lugarOk ? Color.white : new Color(1f, 0.5f, 0.5f));
             }
@@ -109,9 +124,12 @@ public class ModoConstrucao : MonoBehaviourPun
         SomManager.Tocar(SomTipo.ConstrucaoAbrir, 0.55f);
         rotY = 0f;
         item = null;
+        temAlvoTouch = false;
         if (HUDManager.I != null)
         {
-            string msg = "Modo construir: selecione o item, clique coloca, R gira, ESC sai";
+            string msg = ControlesTouch.Ativos
+                ? "Modo construir: toque no chao para mirar, use Colocar e Girar"
+                : "Modo construir: selecione o item, clique coloca, R gira, ESC sai";
             HUDManager.I.Toast(msg);
         }
     }
@@ -139,6 +157,24 @@ public class ModoConstrucao : MonoBehaviourPun
 
     Vector3 LerPosicaoAlvo()
     {
+        if (ControlesTouch.Ativos)
+        {
+            var ts = Touchscreen.current;
+            if (ts != null)
+            {
+                foreach (var t in ts.touches)
+                {
+                    if (!t.press.isPressed) continue;
+                    int id = t.touchId.ReadValue();
+                    if (SobreUI(id)) continue;
+                    posAlvoTouch = ProjetarNoChao(t.position.ReadValue());
+                    temAlvoTouch = true;
+                    break;
+                }
+            }
+            return temAlvoTouch ? posAlvoTouch : transform.position + transform.forward * 1.6f;
+        }
+
         var mouse = Mouse.current;
         return mouse != null ? ProjetarNoChao(mouse.position.ReadValue()) : transform.position;
     }
@@ -201,10 +237,10 @@ public class ModoConstrucao : MonoBehaviourPun
         return true;
     }
 
-    static bool SobreUI()
+    static bool SobreUI(int pointerId = -1)
     {
         var es = EventSystem.current;
         if (es == null) return false;
-        return es.IsPointerOverGameObject();
+        return pointerId >= 0 ? es.IsPointerOverGameObject(pointerId) : es.IsPointerOverGameObject();
     }
 }
