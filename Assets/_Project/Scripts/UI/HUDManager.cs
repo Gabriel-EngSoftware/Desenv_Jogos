@@ -49,6 +49,7 @@ public class HUDManager : MonoBehaviourPunCallbacks
     {
         base.OnEnable();
         Economia.OnMudou += AtualizarEconomia;
+        Economia.OnPedidoConcluido += AoConcluirPedido;
         RoleManager.OnPapelMudou += AtualizarPapel;
     }
 
@@ -56,6 +57,7 @@ public class HUDManager : MonoBehaviourPunCallbacks
     {
         base.OnDisable();
         Economia.OnMudou -= AtualizarEconomia;
+        Economia.OnPedidoConcluido -= AoConcluirPedido;
         RoleManager.OnPapelMudou -= AtualizarPapel;
     }
 
@@ -144,6 +146,13 @@ public class HUDManager : MonoBehaviourPunCallbacks
         string trava = (!string.IsNullOrEmpty(florId) && !Economia.I.EstaDesbloqueado(florId))
             ? " <color=#B85C1C>(Desbloquear)</color>" : "";
         pedidoTxt.text = $"<b>PEDIDO #{num}</b>{trava}\n{nomeFlor}: {prog}/{meta}  <color=#388A30>(+${bonus})</color>";
+    }
+
+    void AoConcluirPedido(string nomeFlor, int bonus)
+    {
+        Toast($"Pedido concluido ({nomeFlor})! +${bonus} bonus!");
+        SomManager.Tocar(SomTipo.Desbloquear, 0.80f);
+        if (pedidoTxt != null) StartCoroutine(Fofura.Pop(pedidoTxt.transform, Vector3.one, 0.4f));
     }
 
     static readonly string[] CoresJogadores = { "#F08C3A", "#3B9AE8", "#3BB268", "#E65C92" };
