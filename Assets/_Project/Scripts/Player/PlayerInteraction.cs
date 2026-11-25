@@ -56,6 +56,7 @@ public class PlayerInteraction : MonoBehaviourPun
         bool podeRemover = (ultimoColocado != null && ultimoColocado.PodeRemover())
                         || (ultimoColocado == null && ultimoCanteiro != null && ultimoCanteiro.PodeRemover());
 
+        if (ControlesTouch.I != null) ControlesTouch.I.AtualizarInteracao(acao, pode, podeRemover);
         if (podeRemover && ApertouRemover())
         {
             if (ultimoColocado != null) ultimoColocado.PedirRemover();
@@ -144,6 +145,7 @@ public class PlayerInteraction : MonoBehaviourPun
         ultimoCanteiro = null;
         ultimoPrompt = null;
         HUDManager.I.EsconderPrompt();
+        if (ControlesTouch.I != null) ControlesTouch.I.LimparInteracao();
     }
 
     static void DispararTrigger(Animator anim, string trig1, string trig2)
@@ -161,6 +163,7 @@ public class PlayerInteraction : MonoBehaviourPun
 
     static bool ApertouRemover()
     {
+        if (ControlesTouch.RemoverPressionado()) return true;
         var kb = Keyboard.current;
         if (kb != null && kb.rKey.wasPressedThisFrame) return true;
         var pad = Gamepad.current;
@@ -169,6 +172,7 @@ public class PlayerInteraction : MonoBehaviourPun
 
     static bool ApertouInteragir()
     {
+        if (ControlesTouch.InteragirPressionado()) return true;
         var kb = Keyboard.current;
         if (kb != null && kb.eKey.wasPressedThisFrame) return true;
         var pad = Gamepad.current;

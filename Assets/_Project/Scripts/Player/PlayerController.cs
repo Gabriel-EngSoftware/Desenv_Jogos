@@ -70,6 +70,9 @@ public class PlayerController : MonoBehaviourPun
         ultimoYaw = transform.eulerAngles.y;
     }
 
+    void OnEnable()  => GramaCampo.RegistrarJogador(this);
+    void OnDisable() => GramaCampo.RemoverJogador(this);
+
     void Start()
     {
         if (!photonView.IsMine && cc != null) cc.enabled = false;
@@ -240,6 +243,8 @@ public class PlayerController : MonoBehaviourPun
             Vector2 stick = pad.leftStick.ReadValue();
             if (stick.sqrMagnitude > 0.02f) v = stick;
         }
+        Vector2 touch = ControlesTouch.Direcao;
+        if (touch.sqrMagnitude > 0.01f) v = touch;
         return v;
     }
 
@@ -248,11 +253,13 @@ public class PlayerController : MonoBehaviourPun
         var kb = Keyboard.current;
         if (kb != null && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed)) return true;
         var pad = Gamepad.current;
-        return pad != null && (pad.rightTrigger.isPressed || pad.buttonWest.isPressed);
+        if (pad != null && (pad.rightTrigger.isPressed || pad.buttonWest.isPressed)) return true;
+        return ControlesTouch.Direcao.magnitude >= 0.85f;
     }
 
     static bool PediuPulo()
     {
+        if (ControlesTouch.PuloPressionado()) return true;
         var kb = Keyboard.current;
         if (kb != null && kb.spaceKey.wasPressedThisFrame) return true;
         var pad = Gamepad.current;
@@ -261,6 +268,7 @@ public class PlayerController : MonoBehaviourPun
 
     static bool SegurandoPulo()
     {
+        if (ControlesTouch.SegurandoPulo()) return true;
         var kb = Keyboard.current;
         if (kb != null && kb.spaceKey.isPressed) return true;
         var pad = Gamepad.current;
