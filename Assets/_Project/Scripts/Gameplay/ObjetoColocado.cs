@@ -98,6 +98,12 @@ public class ObjetoColocado : MonoBehaviourPun, IInteragivel
         trigger.isTrigger = true;
         trigger.size = new Vector3(meia.x * 2f + 0.8f, Mathf.Max(1.4f, altura + 0.6f), meia.y * 2f + 0.8f);
         trigger.center = new Vector3(0f, (altura + 0.6f) * 0.5f, 0f);
+        GramaCampo.RegistrarObstaculo(transform.position, Mathf.Max(meia.x, meia.y));
+    }
+
+    void OnDestroy()
+    {
+        if (idAtual != null) GramaCampo.RemoverObstaculo(transform.position);
     }
 
     [PunRPC]

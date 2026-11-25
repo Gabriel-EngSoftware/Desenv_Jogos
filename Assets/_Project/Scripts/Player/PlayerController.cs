@@ -70,6 +70,9 @@ public class PlayerController : MonoBehaviourPun
         ultimoYaw = transform.eulerAngles.y;
     }
 
+    void OnEnable()  => GramaCampo.RegistrarJogador(this);
+    void OnDisable() => GramaCampo.RemoverJogador(this);
+
     void Start()
     {
         if (!photonView.IsMine && cc != null) cc.enabled = false;
