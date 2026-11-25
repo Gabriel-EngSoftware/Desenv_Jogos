@@ -84,6 +84,12 @@ public class Economia : MonoBehaviourPunCallbacks
     public SementeItem PrimeiraFlor()
     {
         if (CatalogoLoja.I == null || CatalogoLoja.I.sementes == null) return null;
+        string ped = PedidoFlorId;
+        if (!string.IsNullOrEmpty(ped))
+        {
+            var sPed = CatalogoLoja.I.Semente(ped);
+            if (sPed != null && QuantasFlores(sPed.id) > 0) return sPed;
+        }
         foreach (var s in CatalogoLoja.I.sementes)
             if (s != null && QuantasFlores(s.id) > 0) return s;
         return null;
