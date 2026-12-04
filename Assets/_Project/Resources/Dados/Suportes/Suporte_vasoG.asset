@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b27af114f7a2c7468d4f62137891f39, type: 3}
+  m_Name: Suporte_vasoG
+  m_EditorClassIdentifier: Assembly-CSharp::SuporteItem
+  id: vasoG
+  nome: Vaso Grande
+  descricao: Vaso para plantas especiais
+  preco: 60
+  custoDesbloqueio: 200
+  icone: {fileID: 21300000, guid: d5d2c13be8bd1eb4687d518bac79671f, type: 3}
+  cor: {r: 0.82, g: 0.55, b: 0.38, a: 1}
+  prefab: {fileID: 990415893295747352, guid: 75e6d1956e51ad84cb380cd4e3d73c8b, type: 3}
+  tipo: 3
+  prefab: {fileID: 990415893295747352, guid: 75e6d1956e51ad84cb380cd4e3d73c8b, type: 3}

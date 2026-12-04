@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbcbefee979dd0f469832718fb0c435d, type: 3}
+  m_Name: Semente_tulipa
+  m_EditorClassIdentifier: Assembly-CSharp::SementeItem
+  id: tulipa
+  nome: Tulipa
+  descricao: Flor clasica da estufa
+  preco: 14
+  custoDesbloqueio: 35
+  icone: {fileID: 21300000, guid: e917cb2eb0f899e43a5fa23854184523, type: 3}
+  cor: {r: 1, g: 0.35, b: 0.45, a: 1}
+  prefab: {fileID: 1924988330706635114, guid: 5b6d23b21c738bd40a6fd25a7cd0837f, type: 3}
+  precoVendaFlor: 25
+  tempoCrescimento: 12
+  vasoRequerido: 0
+  corFlor: {r: 1, g: 0.35, b: 0.45, a: 1}
+  corBroto: {r: 0.3, g: 0.75, b: 0.45, a: 1}

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b27af114f7a2c7468d4f62137891f39, type: 3}
+  m_Name: Suporte_chao
+  m_EditorClassIdentifier: Assembly-CSharp::SuporteItem
+  id: chao
+  nome: Canteiro de Chao
+  descricao: Planta direto na terra
+  preco: 40
+  custoDesbloqueio: 60
+  icone: {fileID: 21300000, guid: 0394bfe86dc2994469a88dc52b324cba, type: 3}
+  cor: {r: 0.75, g: 0.6, b: 0.42, a: 1}
+  prefab: {fileID: 6289530331534291751, guid: f68b19bed0180d94cbafe513735756ab, type: 3}
+  tipo: 1
+  prefab: {fileID: 6289530331534291751, guid: f68b19bed0180d94cbafe513735756ab, type: 3}
